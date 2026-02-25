@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oscar Party Trading Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;700;800&family=Space+Grotesk:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="player-page">
+    <div class="bg-orbs" aria-hidden="true">
+      <span class="orb orb-a"></span>
+      <span class="orb orb-b"></span>
+      <span class="orb orb-c"></span>
+    </div>
+
+    <main class="app-shell">
+      <header class="top-bar">
+        <div>
+          <h1>Oscar Market Party</h1>
+          <p class="subtitle">Fantasy betting game with live Polymarket moves</p>
+        </div>
+        <div class="status-chip-wrap">
+          <span id="tradeStatusChip" class="status-chip">Trading Open</span>
+          <span id="syncStatus" class="sync-text">Syncing...</span>
+        </div>
+      </header>
+
+      <section id="walletStrip" class="wallet-strip hidden">
+        <div class="metric-card">
+          <span class="metric-label">Wallet</span>
+          <strong id="walletValue">$0.00</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Cash</span>
+          <strong id="cashValue">$0.00</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Holdings</span>
+          <strong id="holdingsValue">$0.00</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Trades</span>
+          <strong id="tradeCount">0</strong>
+        </div>
+      </section>
+
+      <nav class="tab-bar hidden" id="tabBar">
+        <button class="tab-btn is-active" data-tab="dashboard">Dashboard</button>
+        <button class="tab-btn" data-tab="leaderboard">Leaderboard</button>
+      </nav>
+
+      <section class="tab-panel" id="dashboardPanel">
+        <div class="panel-header">
+          <h2>Live Markets</h2>
+          <p>Tap a market to open live Polymarket view + Buy/Sell tickets.</p>
+        </div>
+        <div class="market-filter-row">
+          <input
+            id="marketSearchInput"
+            type="search"
+            placeholder="Search markets, outcomes, tags..."
+            autocomplete="off"
+          />
+          <button id="clearMarketFiltersBtn" type="button" class="ghost-btn">Clear</button>
+        </div>
+        <div id="marketTagFilters" class="market-tag-filter-wrap"></div>
+        <p id="marketFilterMeta" class="market-filter-meta">Showing 0 of 0 markets</p>
+        <div id="marketGrid" class="market-grid"></div>
+      </section>
+
+      <section class="tab-panel hidden" id="leaderboardPanel">
+        <div class="panel-header">
+          <h2>Leaderboard</h2>
+          <p>Ranked by total wallet value (cash + live holdings).</p>
+        </div>
+        <div class="leaderboard-viz-grid">
+          <article class="viz-card">
+            <div class="viz-head">
+              <h3>Wallet Momentum</h3>
+              <span id="leaderboardVizMeta" class="viz-meta">Collecting live points...</span>
+            </div>
+            <div class="viz-canvas-wrap">
+              <canvas
+                id="leaderboardTrendChart"
+                aria-label="Live wallet momentum chart"
+              ></canvas>
+            </div>
+          </article>
+          <article class="viz-card">
+            <div class="viz-head">
+              <h3>Wallet Power Bars</h3>
+              <span class="viz-meta">Real-time race</span>
+            </div>
+            <div id="walletBarRace" class="wallet-bar-race"></div>
+          </article>
+        </div>
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>Wallet</th>
+                <th>Cash</th>
+                <th>Trades</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="loginOverlay" class="overlay">
+      <div class="card login-card">
+        <h2>Join The Game</h2>
+        <p>Start with <strong>$1,000</strong> of play money.</p>
+        <form id="loginForm">
+          <label for="nameInput">Your Name</label>
+          <input id="nameInput" type="text" maxlength="24" required />
+          <button type="submit">Enter Party</button>
+        </form>
+        <p id="loginFeedback" class="feedback"></p>
+      </div>
+    </div>
+
+    <div id="marketModal" class="overlay hidden">
+      <div class="card market-modal-card">
+        <button id="closeMarketModal" class="ghost-btn close-btn" aria-label="Close">
+          ✕
+        </button>
+        <h2 id="modalMarketTitle">Market</h2>
+        <div class="modal-meta">
+          <a id="modalMarketLink" href="#" target="_blank" rel="noreferrer">Open on Polymarket</a>
+          <span id="modalHoldings">Your Holdings: $0.00</span>
+        </div>
+        <div id="marketEmbedWrap" class="embed-wrap"></div>
+        <div id="fallbackChartWrap" class="chart-wrap hidden">
+          <canvas id="marketChart" aria-label="Market chart"></canvas>
+        </div>
+        <form id="tradeForm" class="trade-form">
+          <div class="trade-row">
+            <label for="outcomeSelect">Outcome</label>
+            <select id="outcomeSelect"></select>
+          </div>
+          <div class="trade-row">
+            <label for="sideSelect">Action</label>
+            <select id="sideSelect">
+              <option value="buy">Buy</option>
+              <option value="sell">Sell</option>
+            </select>
+          </div>
+          <div class="trade-row">
+            <label for="amountInput">Amount (USD)</label>
+            <input id="amountInput" type="number" min="5" step="1" value="25" required />
+          </div>
+          <button id="tradeSubmitBtn" type="submit">Place Trade</button>
+        </form>
+        <p id="tradeFeedback" class="feedback"></p>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script type="module" src="https://unpkg.com/@polymarket/embeds@latest/dist/index.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oscar Party Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;700;800&family=Space+Grotesk:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="admin-page">
+    <div class="bg-orbs" aria-hidden="true">
+      <span class="orb orb-a"></span>
+      <span class="orb orb-b"></span>
+      <span class="orb orb-c"></span>
+    </div>
+
+    <main class="app-shell admin-shell">
+      <header class="top-bar">
+        <div>
+          <h1>Admin Control Room</h1>
+          <p class="subtitle">Choose tradable markets and control trading windows.</p>
+        </div>
+        <div class="status-chip-wrap">
+          <span id="adminTradeChip" class="status-chip">Trading Open</span>
+          <span id="adminSyncStatus" class="sync-text">Syncing...</span>
+        </div>
+      </header>
+
+      <section class="admin-grid">
+        <article class="card settings-card">
+          <h2>Game Controls</h2>
+          <p id="playerCountText">Players: 0</p>
+          <div class="button-row">
+            <button id="toggleTradingBtn">Close Trading</button>
+            <button id="refreshMarketsBtn" class="ghost-btn">Refresh Markets</button>
+            <button id="saveStateBtn" class="ghost-btn">Save State</button>
+            <button id="resetGameBtn" class="ghost-btn danger-btn">Reset Game</button>
+          </div>
+          <p id="settingsFeedback" class="feedback"></p>
+        </article>
+
+        <article class="card">
+          <h2>Import Market</h2>
+          <p>Paste a Polymarket URL, slug, or market id.</p>
+          <form id="importForm" class="inline-form">
+            <input id="importInput" type="text" placeholder="polymarket.com/event/..." />
+            <button type="submit">Import + Allow</button>
+          </form>
+          <p id="importFeedback" class="feedback"></p>
+        </article>
+
+        <article class="card allowed-markets-card">
+          <h2>Currently Allowed Markets</h2>
+          <p>These are live for players right now. Remove any market with one click.</p>
+          <div id="allowedMarketList" class="allowed-market-list"></div>
+        </article>
+
+        <article class="card market-admin-card">
+          <div class="card-head">
+            <h2>Tradable Markets</h2>
+            <form id="marketSearchForm" class="inline-form">
+              <input id="marketSearchInput" type="text" placeholder="Search markets..." />
+              <button type="submit" class="ghost-btn">Search</button>
+            </form>
+          </div>
+          <div id="adminMarketList" class="admin-market-list"></div>
+        </article>
+
+        <article class="card leaderboard-card">
+          <h2>Live Leaderboard</h2>
+          <div class="table-shell">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Player</th>
+                  <th>Wallet</th>
+                  <th>Cash</th>
+                  <th>Trades</th>
+                </tr>
+              </thead>
+              <tbody id="adminLeaderboardBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div id="adminLoginOverlay" class="overlay">
+      <div class="card login-card">
+        <h2>Admin Login</h2>
+        <p>Use your party control password.</p>
+        <form id="adminLoginForm">
+          <label for="adminPasswordInput">Password</label>
+          <input id="adminPasswordInput" type="password" required />
+          <button type="submit">Enter Admin</button>
+        </form>
+        <p id="adminLoginFeedback" class="feedback"></p>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/admin.js"></script>
+  </body>
+</html>
